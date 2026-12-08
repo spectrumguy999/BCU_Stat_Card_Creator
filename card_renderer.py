@@ -9,7 +9,7 @@ class CardRenderer:
     CARD_WIDTH = 900
 
     #Some configuration stuff.
-    PADDING = 20
+    PADDING = 25
     SECTION_SPACING = 20
     HEADER_HEIGHT = 70
     ART_SIZE = 260
@@ -24,12 +24,13 @@ class CardRenderer:
     STAT_FONT_SIZE = 27
     ABILITY_FONT_SIZE = 24
     DESCRIPTION_FONT_SIZE = 28
-    ABILITY_PAIR_CHARACTER_LIMIT = 60
+    ABILITY_PAIR_CHARACTER_LIMIT = 50
     STAT_LABEL_OFFSET = 100
     LEFT_LABEL_X = 320
     LEFT_VALUE_X = LEFT_LABEL_X + STAT_LABEL_OFFSET
     RIGHT_LABEL_X = 610
     RIGHT_VALUE_X = RIGHT_LABEL_X + STAT_LABEL_OFFSET
+    BORDER_SIZE = 5
 
     def __init__(self):
 
@@ -106,10 +107,10 @@ class CardRenderer:
 
         return background
     
-    def calculate_height(self, enemy):
+    def calculate_height(self, enemy, ignore_self_destruct=False):
 
         ability_height = (
-            self.calculate_ability_rows(enemy)
+            self.calculate_ability_rows(enemy, ignore_self_destruct)
             * self.ABILITY_ROW_HEIGHT
         )
 
@@ -133,20 +134,28 @@ class CardRenderer:
             + self.PADDING
         )
 
-    def calculate_ability_rows(self, enemy):
+    def calculate_ability_rows(self, enemy, ignore_self_destruct=False):
+
+        abilities = enemy.abilities
+
+        if ignore_self_destruct:
+            abilities = [
+                ability for ability in abilities
+                if ability.icon_key.lower() != "self_destruct"
+            ]
 
         rows = 0
         i = 0
 
-        while i < len(enemy.abilities):
+        while i < len(abilities):
 
             rows += 1
 
             if (
-                i + 1 < len(enemy.abilities)
+                i + 1 < len(abilities)
                 and
-                len(enemy.abilities[i].text)
-                + len(enemy.abilities[i + 1].text)
+                len(abilities[i].text)
+                + len(abilities[i + 1].text)
                 <= self.ABILITY_PAIR_CHARACTER_LIMIT
             ):
                 i += 2
@@ -183,27 +192,33 @@ class CardRenderer:
             fill="white"
 )
 
-    def render(self, enemy):
+    def render(self, enemy, ignore_self_destruct=False):
 
-        height = self.calculate_height(enemy)
+        height = self.calculate_height(enemy, ignore_self_destruct)
 
-        image = self.create_background(height)
+        # Create the normal 900px-wide card
+        card = self.create_background(height)
 
-        draw = ImageDraw.Draw(image)
+        draw = ImageDraw.Draw(card)
 
-        self.draw_header(draw, image, enemy)
+        self.draw_header(draw, card, enemy)
 
-        self.draw_artwork(draw)
+        self.draw_artwork(draw, card)
 
-        self.draw_stats(draw, enemy, image)
+        self.draw_stats(draw, enemy, card)
 
-        self.draw_abilities(draw, image, enemy)
+        self.draw_abilities(
+            draw,
+            card,
+            enemy,
+            ignore_self_destruct
+        )
 
         description_y = (
             self.HEADER_HEIGHT +
             self.ART_SIZE +
             self.SECTION_SPACING +
-            self.calculate_ability_rows(enemy)
+            self.calculate_ability_rows(enemy, ignore_self_destruct)
                 * self.ABILITY_ROW_HEIGHT +
             self.SECTION_SPACING +
             self.DESCRIPTION_TOP_MARGIN
@@ -213,6 +228,24 @@ class CardRenderer:
             draw,
             enemy,
             description_y
+        )
+
+        # Create final image with 10px black border
+        image = Image.new(
+            "RGBA",
+            (
+                self.CARD_WIDTH + self.BORDER_SIZE * 2,
+                height + self.BORDER_SIZE * 2
+            ),
+            "black"
+        )
+
+        image.alpha_composite(
+            card,
+            (
+                self.BORDER_SIZE,
+                self.BORDER_SIZE
+            )
         )
 
         output_folder = Path("output")
@@ -305,10 +338,7 @@ class CardRenderer:
 
             x += 45
         
-    def draw_artwork(
-        self,
-        draw
-    ):
+    def draw_artwork(self, draw, image):
 
         draw.rectangle(
             (
@@ -467,7 +497,15 @@ class CardRenderer:
 
         return self.process_icon(icon)
     
-    def draw_abilities(self, draw, image, enemy):
+    def draw_abilities(self, draw, image, enemy, ignore_self_destruct=False):
+
+        abilities = enemy.abilities
+
+        if ignore_self_destruct:
+            abilities = [
+                ability for ability in abilities
+                if ability.icon_key.lower() != "self_destruct"
+            ]   
 
         y = (
             self.HEADER_HEIGHT
@@ -481,9 +519,9 @@ class CardRenderer:
 
         i = 0
 
-        while i < len(enemy.abilities):
+        while i < len(abilities):
 
-            ability = enemy.abilities[i]
+            ability = abilities[i]
 
             self.draw_single_ability(
                 draw,
@@ -493,9 +531,9 @@ class CardRenderer:
                 y
             )
 
-            if i + 1 < len(enemy.abilities):
+            if i + 1 < len(abilities):
 
-                other = enemy.abilities[i + 1]
+                other = abilities[i + 1]
 
                 if (
                     len(ability.text)

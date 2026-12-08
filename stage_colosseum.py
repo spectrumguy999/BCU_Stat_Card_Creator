@@ -212,4 +212,27 @@ class StageColosseum:
                     f"{format_seconds(delay)}"
                 ))
 
+        for rarity, multiplier in zip(
+            RARITY_NAMES,
+            self.cooldown_multiplier
+        ):
+
+            if multiplier != 100:
+
+                rows.append((
+                    f"{rarity} Cooldown",
+                    f"{multiplier}%"
+                ))
+        for rarity, multiplier in zip(
+            RARITY_NAMES,
+            self.cost_multiplier
+        ):
+
+            if multiplier != 100:
+
+                rows.append((
+                    f"{rarity} Cost",
+                    f"{multiplier}%"
+                ))
+
         return rows

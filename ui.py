@@ -15,7 +15,7 @@ class CardGeneratorUI:
 
         self.root = tk.Tk()
         self.root.title("BCU Stat Card Generator")
-        self.root.geometry("420x220")
+        self.root.geometry("420x250")
         self.root.resizable(False, False)
 
         self.build_ui()
@@ -146,6 +146,24 @@ class CardGeneratorUI:
         )
 
         # -----------------------
+        # Ignore Self Destruct
+        # -----------------------
+
+        self.ignore_self_destruct = tk.BooleanVar(value=False)
+
+        tk.Checkbutton(
+            self.root,
+            text="Ignore Self Destruct",
+            variable=self.ignore_self_destruct
+        ).grid(
+            row=4,
+            column=0,
+            columnspan=2,
+            padx=10,
+            sticky="w"
+        )
+
+        # -----------------------
         # Generate Button
         # -----------------------
 
@@ -155,7 +173,7 @@ class CardGeneratorUI:
             width=24,
             command=self.generate
         ).grid(
-            row=4,
+            row=5,
             column=0,
             columnspan=2,
             pady=20
@@ -176,6 +194,16 @@ class CardGeneratorUI:
         )
 
         self.attack_frequency.trace_add(
+            "write",
+            lambda *args: self.auto_generate_card()
+        )
+
+        self.attack_frequency.trace_add(
+            "write",
+            lambda *args: self.auto_generate_card()
+        )
+
+        self.ignore_self_destruct.trace_add(
             "write",
             lambda *args: self.auto_generate_card()
         )
@@ -228,7 +256,10 @@ class CardGeneratorUI:
 
         # -----------------------------
 
-        self.renderer.render(enemy)
+        self.renderer.render(
+            enemy,
+            ignore_self_destruct=self.ignore_self_destruct.get()
+        )
 
     def run(self):
 
