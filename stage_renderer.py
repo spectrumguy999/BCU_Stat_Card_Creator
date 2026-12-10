@@ -78,6 +78,7 @@ class StageRenderer:
             self.INFO_HEIGHT +
             self.restriction_height(stage) +
             self.colosseum_height(stage) +
+            self.fever_height(stage) +
             self.enemy_table_height(stage, enemies) +
             self.BOTTOM_PADDING
         )
@@ -101,6 +102,14 @@ class StageRenderer:
         if stage.colosseum.is_enabled:
 
             current_y = self.draw_colosseum(
+                draw,
+                stage,
+                current_y
+            )
+
+        if stage.fever.is_enabled:
+
+            current_y = self.draw_fever(
                 draw,
                 stage,
                 current_y
@@ -142,6 +151,26 @@ class StageRenderer:
         if stage.colosseum.is_enabled:
 
             box = "[Colosseum]"
+
+            w = draw.textlength(
+                box,
+                font=self.font_small
+            )
+
+            tag_x -= w
+
+            draw.text(
+                (tag_x, y),
+                box,
+                fill="orange",
+                font=self.font_small
+            )
+
+            tag_x -= 20
+
+        if stage.fever.is_enabled:
+
+            box = "[Fever]"
 
             w = draw.textlength(
                 box,
@@ -479,6 +508,62 @@ class StageRenderer:
         y += 35
 
         rows = stage.colosseum.get_display_rows()
+
+        left_x = 20
+        right_x = 560
+
+        for index, (label, value) in enumerate(rows):
+
+            x = left_x if index % 2 == 0 else right_x
+
+            self.draw_panel(
+                draw,
+                x,
+                y,
+                label,
+                value
+            )
+
+            if index % 2 == 1:
+                y += 45
+
+        if len(rows) % 2 == 1:
+            y += 45
+
+        return y
+
+    def fever_height(self, stage):
+
+        if not stage.fever.is_enabled:
+            return 0
+
+        rows = stage.fever.get_display_rows()
+
+        visual_rows = (len(rows) + 1) // 2
+
+        return (
+            self.SECTION_TITLE_HEIGHT +
+            5 +
+            visual_rows * 45
+        )
+
+    def draw_fever(
+        self,
+        draw,
+        stage,
+        y
+    ):
+
+        draw.text(
+            (20, y),
+            "Fever Rules",
+            font=self.font_big,
+            fill="#FF9B9B"
+        )
+
+        y += 35
+
+        rows = stage.fever.get_display_rows()
 
         left_x = 20
         right_x = 560

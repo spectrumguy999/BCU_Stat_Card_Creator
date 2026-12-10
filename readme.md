@@ -36,8 +36,9 @@ Output stages get saved into the Output folder, using the Stage's Name. Optional
 # extract_icons.py
 extract_icons.py can be used to extract icons for Stage Card Creator.
 For Vanilla icons, simply extract BCU assets, and place the script inside the enemy folder which contains all the enemy animations.
-For Custom Enemy icons, place the script inside workspace\YOURPACKID (where your pack.json is).
+For Custom Enemy icons, place the script inside your workspace folder.
 Run the extract_icons.py script by opening command prompt and running python extract_icons.py
+The extracted icons will be saved inside a new folder called "icons".
 
 # Customization
 You can customize the background for Enemy Card Creator. Simply go to assets\backgrounds and input a custom background image. 

@@ -1,6 +1,7 @@
 from stage_enemy import StageEnemy
 from stage_enemy_name_database import enemy_database
 from stage_colosseum import StageColosseum
+from stage_fever import StageFever
 from stage_restriction import *
 
 RARITIES = [
@@ -85,6 +86,8 @@ class Stage:
         self.colosseum = StageColosseum(
             limits["stageLimit"]
         )
+
+        self.fever = StageFever(data)
 
     # --------------------
     # Groups

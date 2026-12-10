@@ -3,13 +3,18 @@ import shutil
 from pathlib import Path
 
 
+# Place this script inside your BCU workspace folder, i.e. the folder
+# that contains all your pack folders (each with its own pack.json)
+# and the shared "_local" folder.
 ROOT = Path(__file__).parent
+OUTPUT_ROOT = ROOT / "icons"
 
-def find_animation_icon(animation_folder):
+
+def find_animation_icon(pack_folder, animation_folder):
 
     # First: animations inside the pack
     icon = (
-        ROOT
+        pack_folder
         / "animations"
         / animation_folder
         / "icon_display.png"
@@ -18,9 +23,9 @@ def find_animation_icon(animation_folder):
     if icon.exists():
         return icon
 
-    # Second: shared _local animations
+    # Second: shared _local animations in the workspace
     icon = (
-        ROOT.parent
+        ROOT
         / "_local"
         / "animations"
         / animation_folder
@@ -35,7 +40,7 @@ def find_animation_icon(animation_folder):
 
 def extract_vanilla():
 
-    output = ROOT / "icons" / "000000"
+    output = OUTPUT_ROOT / "000000"
     output.mkdir(parents=True, exist_ok=True)
 
     copied = 0
@@ -66,17 +71,22 @@ def extract_vanilla():
     print(f"Copied {copied} vanilla enemy icons.")
 
 
-def extract_custom():
+def extract_pack(pack_folder):
 
-    with open(ROOT / "pack.json", "r", encoding="utf-8") as f:
+    with open(
+        pack_folder / "pack.json",
+        "r",
+        encoding="utf-8"
+    ) as f:
         pack = json.load(f)
 
     pack_id = pack["desc"]["id"]
 
-    output = ROOT / "icons" / pack_id
+    output = OUTPUT_ROOT / pack_id
     output.mkdir(parents=True, exist_ok=True)
 
     copied = 0
+    missing = 0
 
     for enemy in pack["enemies"]["data"]:
 
@@ -87,15 +97,17 @@ def extract_custom():
         animation_folder = enemy["anim"]["id"]
 
         icon = find_animation_icon(
+            pack_folder,
             animation_folder
         )
 
         if icon is None:
 
             print(
-                f"Missing icon for enemy {enemy_id}: "
+                f"  Missing icon for enemy {enemy_id}: "
                 f"{animation_folder}"
             )
+            missing += 1
             continue
 
         shutil.copy2(
@@ -105,23 +117,43 @@ def extract_custom():
 
         copied += 1
 
-    print(f"Copied {copied} custom enemy icons.")
-    print(f"Output: {output}")
+    print(
+        f"  Copied {copied} icons"
+        f"{f' ({missing} missing)' if missing else ''}"
+        f" -> {output}"
+    )
 
 
 def main():
 
-    if (ROOT / "pack.json").exists():
+    pack_folders = sorted(
+        folder for folder in ROOT.iterdir()
+        if folder.is_dir()
+        and folder.name != "_local"
+        and (folder / "pack.json").exists()
+    )
 
-        print("Custom pack detected.\n")
-        extract_custom()
+    if pack_folders:
 
-    else:
+        print(f"Found {len(pack_folders)} pack(s).\n")
 
-        print("Vanilla assets detected.\n")
-        extract_vanilla()
+        for pack_folder in pack_folders:
+
+            print(f"{pack_folder.name}:")
+
+            try:
+                extract_pack(pack_folder)
+
+            except (KeyError, json.JSONDecodeError) as error:
+                print(f"  Skipped, could not read pack.json ({error!r})")
+
+        print(f"\nDone. Output: {OUTPUT_ROOT}")
+        return
+
+    # Fallback: run inside a vanilla enemy folder
+    print("No packs found, trying vanilla assets.\n")
+    extract_vanilla()
 
 
 if __name__ == "__main__":
     main()
-
