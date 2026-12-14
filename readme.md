@@ -19,7 +19,7 @@ After that, the program can be started using the included `.bat` files.
 ### Usage Information
 The `run.bat` file can start both Enemy Card Creator and Stage Card Creator, depending on what you need.
 make sure you have a pack.json file placed in the project folder. The program reads enemy and stage data from this file.
-this tool is intended to work with your OWN bcu packs only, as it requires a pack.json.
+this tool is intended to work with your OWN bcu packs only, as it requires a `pack.json`.
 also, this shit is vibecoded like hell, so don't look at the code if you dont want to see horrible code.
 
 # For Enemy Card Creator
@@ -34,10 +34,10 @@ For Custom Enemy Names to be read correctly, the Custom Enemies first need to be
 Output stages get saved into the Output folder, using the Stage's Name. Optionally, you can choose to remove certain enemy lines inside the Stage Card Creator. 
 
 # extract_icons.py
-extract_icons.py can be used to extract icons for Stage Card Creator.
+`extract_icons.py` can be used to extract icons for Stage Card Creator.
 For Vanilla icons, simply extract BCU assets, and place the script inside the enemy folder which contains all the enemy animations.
 For Custom Enemy icons, place the script inside your workspace folder.
-Run the extract_icons.py script by opening command prompt and running python extract_icons.py
+Run the `extract_icons.py` script by opening command prompt and running python `extract_icons.py`.
 The extracted icons will be saved inside a new folder called "icons".
 
 # Customization
