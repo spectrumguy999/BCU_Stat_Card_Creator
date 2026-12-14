@@ -146,7 +146,7 @@ class CardGeneratorUI:
         )
 
         # -----------------------
-        # Ignore Self Destruct
+        # Ignore Self-Destruct
         # -----------------------
 
         self.ignore_self_destruct = tk.BooleanVar(value=False)
@@ -274,4 +274,3 @@ class CardGeneratorUI:
 
             if self.auto_generate.get():
                 self.generate()
-
