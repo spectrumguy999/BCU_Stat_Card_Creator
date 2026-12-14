@@ -17,7 +17,7 @@ Then open up a command prompt and navigate to your folder and type:
 After that, the program can be started using the included `.bat` files.
 
 ### Usage Information
-The run.bat file can start both Enemy Card Creator and Stage Card Creator, depending on what you need.
+The `run.bat` file can start both Enemy Card Creator and Stage Card Creator, depending on what you need.
 make sure you have a pack.json file placed in the project folder. The program reads enemy and stage data from this file.
 this tool is intended to work with your OWN bcu packs only, as it requires a pack.json.
 also, this shit is vibecoded like hell, so don't look at the code if you dont want to see horrible code.
